@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Content Generator - Works with AQ Keys</title>
+    <style>
+        body {
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #f5f5f7;
+        }
+        .container {
+            background: white;
+            padding: 24px;
+            border-radius: 16px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        h1 { color: #1a1a1a; margin-bottom: 10px; }
+        .subtitle { color: #666; margin-bottom: 30px; }
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #333;
+        }
+        select, textarea, input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+            font-family: inherit;
+            margin-bottom: 20px;
+        }
+        textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+        button {
+            background: #1a73e8;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+        }
+        button:hover { background: #1557b0; }
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+        .output {
+            background: #f8f9fa;
+            padding: 16px;
+            border-radius: 12px;
+            min-height: 400px;
+            white-space: pre-wrap;
+            font-family: monospace;
+            font-size: 14px;
+            line-height: 1.5;
+            overflow-y: auto;
+            margin-top: 20px;
+        }
+        .loading {
+            color: #1a73e8;
+            font-style: italic;
+        }
+        .error {
+            color: #d93025;
+            background: #fce8e6;
+            padding: 12px;
+            border-radius: 8px;
+        }
+        .api-section {
+            background: #e8f0fe;
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+        .success {
+            color: #0d652d;
+            background: #e6f4ea;
+            padding: 10px;
+            border-radius: 8px;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>✨ Multi-Modal Content Generator</h1>
+        <div class="subtitle">YouTube Script | Instagram Reel | LinkedIn Post | Copywriting | Ghostwriting</div>
+        
+        <div class="api-section">
+            <label>🔑 Your Gemini API Key (starts with AQ)</label>
+            <input type="password" id="apiKey" placeholder="Paste your AQ... key here" style="margin-bottom: 10px;">
+            <button id="testKeyBtn" style="background: #34a853; margin-top: 0;">Test API Key</button>
+            <div id="testResult"></div>
+        </div>
+        
+        <div>
+            <label>📝 Content Type</label>
+            <select id="contentType">
+                <option value="youtube">🎬 YouTube Script (detailed, with timestamps)</option>
+                <option value="reel">📱 Instagram Reel Script (1 min, punchy)</option>
+                <option value="linkedin">💼 LinkedIn Post (professional, achievements)</option>
+                <option value="copywriting">📢 Copywriting (AIDA model, ad copy)</option>
+                <option value="ghostwriting">✍️ Ghostwriting (polished article from notes)</option>
+            </select>
+        </div>
+        
+        <div>
+            <label>📌 Your Prompt / Input</label>
+            <textarea id="userPrompt" placeholder="Example: 'Write a YouTube script about how to start a podcast for beginners' or 'Write a LinkedIn post about my promotion to Senior Developer'"></textarea>
+        </div>
+        
+        <button id="generateBtn">🚀 Generate Content</button>
+        
+        <div id="outputArea" class="output">Click Generate to see AI-powered content...</div>
+    </div>
+
+    <script>
+        const API_KEY_INPUT = document.getElementById('apiKey');
+        const TEST_BTN = document.getElementById('testKeyBtn');
+        const GENERATE_BTN = document.getElementById('generateBtn');
+        const TEST_RESULT = document.getElementById('testResult');
+        const OUTPUT_AREA = document.getElementById('outputArea');
+        
+        // Test the API key
+        TEST_BTN.addEventListener('click', async () => {
+            const apiKey = API_KEY_INPUT.value.trim();
+            if (!apiKey) {
+                TEST_RESULT.innerHTML = '<div class="error">Please paste your API key</div>';
+                return;
+            }
+            
+            TEST_RESULT.innerHTML = '<div class="loading">Testing API key...</div>';
+            
+            try {
+                // Try simple generate request with gemini-1.5-flash
+                const response = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'x-goog-api-key': apiKey
+                    },
+                    body: JSON.stringify({
+                        contents: [{
+                            parts: [{ text: "Say 'API key works!'" }]
+                        }]
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok && data.candidates) {
+                    TEST_RESULT.innerHTML = '<div class="success">✅ API key works! You can now generate content.</div>';
+                } else {
+                    TEST_RESULT.innerHTML = `<div class="error">❌ API Error: ${data.error?.message || 'Unknown error'}</div>`;
+                }
+            } catch (error) {
+                TEST_RESULT.innerHTML = `<div class="error">❌ Network Error: ${error.message}</div>`;
+            }
+        });
+        
+        // Get system prompt based on content type
+        function getSystemPrompt(contentType, userPrompt) {
+            const prompts = {
+                youtube: `Write a detailed YouTube script based on: "${userPrompt}"
+Requirements:
+- Strong hook in first 10 seconds
+- Add timestamps like [0:15] every 30-60 seconds
+- Include like/subscribe call to action
+- Length: 3-5 minutes script
+- Conversational, energetic tone
+- Format as plain text with line breaks`,
+                
+                reel: `Write an Instagram Reel script (60 seconds) based on: "${userPrompt}"
+Requirements:
+- Max 200 words
+- Hook in first 3 seconds in ALL CAPS
+- Use line breaks for captions
+- Include 3-5 emojis
+- End with call to action (follow/comment/save)
+- Punchy, viral style`,
+                
+                linkedin: `Write a LinkedIn post based on: "${userPrompt}"
+Requirements:
+- Professional but conversational tone
+- 3-4 short paragraphs
+- Start with engaging hook
+- End with 3 relevant hashtags
+- Add value, no clickbait`,
+                
+                copywriting: `Write ad copy using AIDA model based on: "${userPrompt}"
+Requirements:
+- Output 3 different variations
+- Each: Headline + 50 words body + CTA
+- Persuasive, benefit-driven
+- Include urgency or social proof`,
+                
+                ghostwriting: `Transform these notes into polished article: "${userPrompt}"
+Requirements:
+- Keep original voice and key points
+- Add smooth transitions
+- 300-500 words
+- Structure: Intro → Body → Conclusion
+- Clean paragraphs, no markdown`
+            };
+            return prompts[contentType] || prompts.youtube;
+        }
+        
+        // Generate content
+        GENERATE_BTN.addEventListener('click', async () => {
+            const apiKey = API_KEY_INPUT.value.trim();
+            const contentType = document.getElementById('contentType').value;
+            let userPrompt = document.getElementById('userPrompt').value.trim();
+            
+            if (!apiKey) {
+                OUTPUT_AREA.innerHTML = '<div class="error">❌ Please enter your API key first</div>';
+                return;
+            }
+            
+            if (!userPrompt) {
+                // Demo prompts
+                const demos = {
+                    youtube: "Write a 3-minute YouTube script about 'How to learn any skill in 30 days' for beginners",
+                    reel: "Create a 1-minute Instagram Reel script about '3 morning habits that changed my life'",
+                    linkedin: "I just got promoted to Senior Developer after 2 years. Led a team project delivered 2 weeks early. Feeling grateful and excited!",
+                    copywriting: "Write ad copy for noise-cancelling headphones targeting remote workers",
+                    ghostwriting: "Remote work is great because no commute. But it's lonely. Companies should do hybrid. Also mental health matters a lot."
+                };
+                userPrompt = demos[contentType];
+                document.getElementById('userPrompt').value = userPrompt;
+            }
+            
+            const systemPrompt = getSystemPrompt(contentType, userPrompt);
+            
+            OUTPUT_AREA.innerHTML = '<div class="loading">⏳ Generating content with Gemini 1.5 Flash... (5-10 seconds)</div>';
+            GENERATE_BTN.disabled = true;
+            
+            try {
+                const response = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'x-goog-api-key': apiKey
+                    },
+                    body: JSON.stringify({
+                        contents: [{
+                            parts: [{ text: systemPrompt }]
+                        }],
+                        generationConfig: {
+                            temperature: 0.7,
+                            maxOutputTokens: 2048,
+                            topP: 0.95
+                        }
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok && data.candidates) {
+                    const generatedText = data.candidates[0].content.parts[0].text;
+                    OUTPUT_AREA.innerHTML = generatedText;
+                } else {
+                    const errorMsg = data.error?.message || 'Unknown error';
+                    OUTPUT_AREA.innerHTML = `<div class="error">❌ Error: ${errorMsg}<br><br>
+                    Troubleshooting:<br>
+                    1. Make sure you copied the ENTIRE API key<br>
+                    2. Wait 2-3 minutes after creating new key<br>
+                    3. Try clicking "Test API Key" button first<br>
+                    4. Make sure Gemini API is enabled in your Google Cloud project</div>`;
+                }
+            } catch (error) {
+                OUTPUT_AREA.innerHTML = `<div class="error">❌ Network Error: ${error.message}<br><br>
+                Check your internet connection and try again.</div>`;
+            } finally {
+                GENERATE_BTN.disabled = false;
+            }
+        });
+    </script>
+</body>
+</html>

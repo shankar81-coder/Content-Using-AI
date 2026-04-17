@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Complete AI Content Studio - Fixed SVG Rendering</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <h1>🎨 Complete AI Content Studio</h1>
+    <div class="subtitle">Text Generation | Image Understanding | AI Image Creation</div>
+    
+    <div class="api-section">
+        <label>🔑 Your Gemini API Key</label>
+        <input type="password" id="apiKey" placeholder="Paste your API key here (starts with AQ...)" style="margin-bottom: 10px;">
+        <button id="testBtn" style="background: #34a853; margin-top: 0;">Test API Key</button>
+        <div id="testResult"></div>
+    </div>
+    
+    <div class="tabs">
+        <button class="tab active" onclick="switchTab('text')">📝 Text Generation</button>
+        <button class="tab" onclick="switchTab('vision')">🖼️ Image Understanding</button>
+        <button class="tab" onclick="switchTab('imagegen')">🎨 AI Image Creator</button>
+    </div>
+    
+    <!-- Tab 1: Text Generation -->
+    <div id="textTab" class="tab-content active">
+        <div class="container">
+            <label>📝 Content Type</label>
+            <select id="contentType">
+                <option value="youtube">🎬 YouTube Script (detailed, with timestamps)</option>
+                <option value="reel">📱 Instagram Reel Script (1 min, punchy)</option>
+                <option value="linkedin">💼 LinkedIn Post (professional, achievements)</option>
+                <option value="copywriting">📢 Copywriting (AIDA model, ad copy)</option>
+                <option value="ghostwriting">✍️ Ghostwriting (polished article from notes)</option>
+            </select>
+            
+            <label>📌 Your Prompt / Input</label>
+            <textarea id="userPrompt" placeholder="Example: 'Write a YouTube script about how to start a podcast for beginners'"></textarea>
+            
+            <button id="generateTextBtn">🚀 Generate Text Content</button>
+            <div id="textOutput" class="output">Click Generate to see AI-powered content...</div>
+        </div>
+    </div>
+    
+    <!-- Tab 2: Image Understanding (Vision) -->
+    <div id="visionTab" class="tab-content">
+        <div class="container">
+            <div class="two-columns">
+                <div>
+                    <label>🖼️ Upload Image</label>
+                    <input type="file" id="visionImage" accept="image/*">
+                    <div id="visionPreview"></div>
+                    
+                    <label>💬 Your Question/Prompt</label>
+                    <textarea id="visionPrompt" placeholder="Example: 'Describe this image in detail' or 'What's happening in this picture?'"></textarea>
+                    
+                    <button id="generateVisionBtn">🔍 Analyze Image</button>
+                </div>
+                <div>
+                    <label>📄 Analysis Result</label>
+                    <div id="visionOutput" class="output">Upload an image and ask a question...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Tab 3: AI Image Creation (Fixed SVG Rendering) -->
+    <div id="imagegenTab" class="tab-content">
+        <div class="container">
+            <div class="two-columns">
+                <div>
+                    <label>🎨 Describe the image you want <span class="badge">No billing needed</span></label>
+                    <textarea id="imageGenPrompt" rows="3" placeholder="Example: 'A beautiful sunset over mountains with a lake in foreground' or 'A cute cat wearing a spacesuit'"></textarea>
+                    
+                    <div class="example-prompts">
+                        <strong>📋 Try these examples:</strong><br>
+                        <span class="example-prompt" onclick="setExamplePrompt('A red rose with green leaves on white background')">🌹 Red rose</span>
+                        <span class="example-prompt" onclick="setExamplePrompt('Blue ocean waves with white foam')">🌊 Ocean waves</span>
+                        <span class="example-prompt" onclick="setExamplePrompt('Colorful rainbow with clouds')">🌈 Rainbow</span>
+                        <span class="example-prompt" onclick="setExamplePrompt('Simple house with sun and trees')">🏠 House</span>
+                        <span class="example-prompt" onclick="setExamplePrompt('Abstract geometric shapes in blue and gold')">🎨 Abstract</span>
+                        <span class="example-prompt" onclick="setExamplePrompt('Happy smiling sun')">☀️ Happy sun</span>
+                    </div>
+                    
+                    <button id="generateImageBtn">🎨 Create AI Image</button>
+                </div>
+                <div>
+                    <label>✨ Generated Image</label>
+                    <div id="imageOutput" class="image-output">
+                        <div style="color: #666;">Enter a description and click "Create AI Image"</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="main.js">
+    </script>
+</body>
+</html>

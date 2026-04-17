@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Content Generator Demo - Gemini 2.5 Flash</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <h1>✨ Multi-Modal Content Generator</h1>
+    <div class="subtitle">YouTube Script | Instagram Reel | LinkedIn Post | Copywriting | Ghostwriting + Vision</div>
+    
+    <div class="container">
+        <div class="input-panel">
+            <div class="content-type">
+                <label>📝 Content Type</label>
+                <select id="contentType">
+                    <option value="youtube">🎬 YouTube Script (detailed, with timestamps)</option>
+                    <option value="reel">📱 Instagram Reel Script (1 min, punchy)</option>
+                    <option value="linkedin">💼 LinkedIn Post (professional, achievements)</option>
+                    <option value="copywriting">📢 Copywriting (AIDA model, ad copy)</option>
+                    <option value="ghostwriting">✍️ Ghostwriting (polished article from notes)</option>
+                </select>
+            </div>
+            
+            <div>
+                <label>📌 Your Prompt / Input</label>
+                <textarea id="userPrompt" placeholder="Example for YouTube: 'Write a 5-min YouTube script about how to start a podcast for beginners with zero equipment'&#10;&#10;Example for LinkedIn: 'Just completed my certification in AI from Stanford. Led a team project that reduced costs by 30%'&#10;&#10;Example for Ghostwriting: 'I think remote work is good because no commute, but bad because lonely. Companies should have hybrid. Also mental health matters.'"></textarea>
+            </div>
+            
+            <div class="image-section">
+                <label>🖼️ Image + Text Prompt (Optional)</label>
+                <input type="file" id="imageInput" accept="image/*">
+                <small style="color: #666; display: block; margin-top: 5px;">Upload an image and add text prompt above - AI will analyze both</small>
+                <div id="imagePreview" style="margin-top: 10px; max-width: 100%;"></div>
+            </div>
+            
+            <button id="generateBtn">🚀 Generate Content</button>
+        </div>
+        
+        <div class="output-panel">
+            <label>📄 Generated Output</label>
+            <div id="outputArea" class="output">Click Generate to see AI-powered content...</div>
+        </div>
+    </div>
+
+    <script src="script.js">
+    </script>
+</body>
+</html>
